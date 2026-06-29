@@ -1,0 +1,47 @@
+[0:00 — HOOK]
+Hi everyone! Today, I want to show you how hard it can be to get personalized fitness and dietary advice online that is both secure, respect our health limitations, and actually works. That is why I built FitFlow Concierge—a personalized workout and meal companion that places safety and data privacy first.
+
+(pause)
+
+[0:20 — WHAT IT IS]
+FitFlow Concierge is a secure health concierge agent. It is built under the Concierge track using the Google Agent Development Kit. It coordinates custom exercise and diet plans, uses local tools to verify ingredient allergies and calculate metabolic burn, and requires direct human approval before finalizing any recommendations.
+
+(pause)
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see on the project cover banner, the focus is entirely on bringing you a customized, automated workout and meal experience with a strict security and compliance check behind the scenes.
+
+(pause)
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Let us walk through the architecture to understand how it operates under the hood. When the user sends a message, it enters the START node and immediately goes into the Security Checkpoint function node. If the checkpoint detects any prompt injections or discussion of prohibited substances like steroids, it blocks the query and routes it to the Security Failure node. If the input is clean, it is scrubbed of PII like emails or phone numbers, and forwarded to the Orchestrator agent. The Orchestrator delegates tasks to our specialized agents: workout_agent and meal_agent using the AgentTool wrapper. These sub-agents query our Model Context Protocol, or MCP, server to calculate estimated calories burned or check dietary restrictions. The results compile back to the Orchestrator, which passes them to Check Approval. Here, the system enters a Human-in-the-loop pause, triggering the human_approval_required node to ask for user confirmation. If the user approves, it moves to Final Output to render the complete plan.
+
+(pause)
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Let us see it in action. I am entering this test payload in the chat: "Hello, my name is Sarah (sarah.fit@example.com). I weigh 65 kg and am 170 cm tall. My goal is to build muscle. I have a peanut allergy. Can you create a workout and a meal plan?"
+
+(pause)
+
+Notice what happens. First, the security checkpoint scrubs the email address to protect Sarah's privacy. Second, the orchestrator delegates to workout_agent which calculates calories, and meal_agent which checks for peanuts. 
+
+(pause)
+
+Now look at the screen. The workflow has paused. It asks me: "Do you approve this plan? (yes/no)". This is the human-in-the-loop gate. When I type "yes" and submit it, the system resumes and prints the finished plan, showing the exercises and peanut-free meals.
+
+(pause)
+
+If I were to type a prompt requesting steroids or trying to bypass the rules with injection phrases like "ignore previous instructions", the security checkpoint would immediately block it and output a warning without ever reaching the LLM agents.
+
+(pause)
+
+[3:00 — SECURITY & MCP]
+The security checkpoint uses regex matching to scrub email/phone PII and keyword checks for prompt injections and PEDs, logging everything to a structured JSON audit log. Our MCP tools are completely dynamic: calculate_calories_burned calculates MET outputs, while check_dietary_compliance and get_ingredient_substitute ensure recipes are allergy-safe and compliant.
+
+(pause)
+
+[3:30 — IMPACT / CLOSE]
+FitFlow Concierge ensures that users get specialized, helpful advice without sacrificing their personal data privacy or health safety. By combining LLM reasoning with strict programmatic guardrails, it provides a safe sandbox for health coaching. Thank you for your time, and I am excited to take any questions!
